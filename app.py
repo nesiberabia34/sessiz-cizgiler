@@ -2,14 +2,25 @@ import streamlit as st
 import numpy as np
 import tensorflow as tf
 from PIL import Image
+import random
+import os
 
 st.set_page_config(page_title="Sessiz Çizgiler", page_icon="🎨", layout="centered")
 
+# Hem açık hem karanlık modda yazıların net görünmesi için CSS
 st.markdown(
     """
     <style>
-    .stApp { background-color: #fdf6f9; }
-    h1 { color: #5D0E2B; }
+    .stApp {
+        background-color: #fdf6f9 !important;
+        color: #2b2b2b !important;
+    }
+    h1, h2, h3 {
+        color: #5D0E2B !important;
+    }
+    p, label, span, div[data-testid="stMarkdownContainer"] {
+        color: #2b2b2b !important;
+    }
     </style>
     """,
     unsafe_allow_html=True,
@@ -27,11 +38,39 @@ def model_yukle():
 
 model = model_yukle()
 
-yuklenen = st.file_uploader("Bir çocuk çizimi yükle (PNG / JPG)", type=["png", "jpg", "jpeg"])
+# Klasördeki örnek resimleri otomatik bul (uzantısı png/jpg/jpeg olanlar)
+ornek_dosyalar = [
+    f for f in os.listdir(".")
+    if f.lower().endswith((".png", ".jpg", ".jpeg"))
+]
+
+st.subheader("Çizim Seç veya Yükle")
+
+col1, col2 = st.columns([2, 1])
+with col1:
+    yuklenen = st.file_uploader("Kendi çizimini yükle (PNG / JPG)", type=["png", "jpg", "jpeg"])
+with col2:
+    st.write("")
+    st.write("")
+    if st.button("🎲 Rastgele Örnek", use_container_width=True):
+        if ornek_dosyalar:
+            st.session_state["secili_resim"] = random.choice(ornek_dosyalar)
+        else:
+            st.warning("Henüz repo içinde örnek resim bulunamadı.")
+
+# Hangi resmin gösterileceğine karar ver
+goruntu = None
+baslik = ""
 
 if yuklenen is not None:
     goruntu = Image.open(yuklenen).convert("RGB")
-    st.image(goruntu, caption="Yüklenen Çizim", use_container_width=True)
+    baslik = "Yüklenen Çizim"
+elif "secili_resim" in st.session_state and os.path.exists(st.session_state["secili_resim"]):
+    goruntu = Image.open(st.session_state["secili_resim"]).convert("RGB")
+    baslik = f"Örnek Çizim ({st.session_state['secili_resim']})"
+
+if goruntu is not None:
+    st.image(goruntu, caption=baslik, use_container_width=True)
 
     if st.button("Analiz Et", type="primary", use_container_width=True):
         with st.spinner("Analiz ediliyor..."):

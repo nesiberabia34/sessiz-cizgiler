@@ -23,8 +23,9 @@ model = model_yukle()
 
 # Klasördeki örnek resimleri otomatik bul (uzantısı png/jpg/jpeg olanlar)
 # Mutlu (-MH / -FH) ve Üzgün (-MS / -FS) dosyalarını ayrı ayrı listele
-mutlu_dosyalar = [f for f in os.listdir(".") if f.lower().endswith(("mh.jpg", "fh.jpg", "mh.png", "fh.png"))]
-uzgun_dosyalar = [f for f in os.listdir(".") if f.lower().endswith(("ms.jpg", "fs.jpg", "ms.png", "fs.png"))]
+tum_resimler = [f for f in os.listdir(".") if f.lower().endswith((".png", ".jpg", ".jpeg"))]
+mutlu_dosyalar = [f for f in tum_resimler if "h." in f.lower()]
+uzgun_dosyalar = [f for f in tum_resimler if "s." in f.lower()]
 tum_dosyalar = mutlu_dosyalar + uzgun_dosyalar
 
 st.subheader("Çizim Seç veya Yükle")

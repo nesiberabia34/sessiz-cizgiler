@@ -7,24 +7,7 @@ import os
 
 st.set_page_config(page_title="Sessiz Çizgiler", page_icon="🎨", layout="centered")
 
-# Hem açık hem karanlık modda yazıların net görünmesi için CSS
-st.markdown(
-    """
-    <style>
-    .stApp {
-        background-color: #fdf6f9 !important;
-        color: #2b2b2b !important;
-    }
-    h1, h2, h3 {
-        color: #5D0E2B !important;
-    }
-    p, label, span, div[data-testid="stMarkdownContainer"] {
-        color: #2b2b2b !important;
-    }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
+
 
 st.title("🎨 Sessiz Çizgiler")
 st.write(

@@ -22,10 +22,10 @@ def model_yukle():
 model = model_yukle()
 
 # Klasördeki örnek resimleri otomatik bul (uzantısı png/jpg/jpeg olanlar)
-ornek_dosyalar = [
-    f for f in os.listdir(".")
-    if f.lower().endswith((".png", ".jpg", ".jpeg"))
-]
+# Mutlu (-MH / -FH) ve Üzgün (-MS / -FS) dosyalarını ayrı ayrı listele
+mutlu_dosyalar = [f for f in os.listdir(".") if f.lower().endswith(("mh.jpg", "fh.jpg", "mh.png", "fh.png"))]
+uzgun_dosyalar = [f for f in os.listdir(".") if f.lower().endswith(("ms.jpg", "fs.jpg", "ms.png", "fs.png"))]
+tum_dosyalar = mutlu_dosyalar + uzgun_dosyalar
 
 st.subheader("Çizim Seç veya Yükle")
 
@@ -36,8 +36,17 @@ with col2:
     st.write("")
     st.write("")
     if st.button("🎲 Rastgele Örnek", use_container_width=True):
-        if ornek_dosyalar:
-            st.session_state["secili_resim"] = random.choice(ornek_dosyalar)
+        if tum_dosyalar:
+            # Bir mutlu bir üzgün sırayla ama rastgele seç
+            sira = st.session_state.get("sira", "mutlu")
+            if sira == "mutlu" and mutlu_dosyalar:
+                st.session_state["secili_resim"] = random.choice(mutlu_dosyalar)
+                st.session_state["sira"] = "uzgun"
+            elif uzgun_dosyalar:
+                st.session_state["secili_resim"] = random.choice(uzgun_dosyalar)
+                st.session_state["sira"] = "mutlu"
+            else:
+                st.session_state["secili_resim"] = random.choice(tum_dosyalar)
         else:
             st.warning("Henüz repo içinde örnek resim bulunamadı.")
 
